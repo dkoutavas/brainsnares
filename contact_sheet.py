@@ -19,13 +19,11 @@ import os
 
 import mido
 
-from mine_cells import load_bars, cluster_figures
+from mine_cells import NOTE_TICKS, PPQ, cluster_figures, load_bars
 
-PPQ = 480
 BEATS_PER_BAR = 4
 PLAYS = 2          # times each cell repeats
 GAP_BARS = 1       # silence after each cell
-NOTE_TICKS = 48    # short, percussive
 
 
 def build_sheet(figures, bpm, path, label):

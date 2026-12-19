@@ -141,25 +141,29 @@ def bar_figures(events):
     return bars
 
 
+def cluster_bars(keys):
+    """Group similar bars. keys: {bar_index: frozenset of hits}. Each round
+    takes the bar with the most similar neighbours and groups them with it."""
+    unassigned = sorted(keys)
+    clusters = []
+    while unassigned:
+        neigh = {b: [o for o in unassigned if jaccard(keys[b], keys[o]) >= CLUSTER_SIM]
+                 for b in unassigned}
+        seed = max(unassigned, key=lambda b: (len(neigh[b]), -b))
+        clusters.append(neigh[seed])
+        chosen = set(neigh[seed])
+        unassigned = [b for b in unassigned if b not in chosen]
+    return clusters
+
+
 def consensus_snap(events):
     """Cluster bars; snap near-consensus bars to consensus; leave outliers.
 
     Restores the repeating figure a listener latches onto ("direction")
     without erasing genuine fills/variations."""
     bars = bar_figures(events)
-    idx = sorted(bars)
-    keys = {b: frozenset(bars[b].keys()) for b in idx}
-
-    unassigned = [b for b in idx if len(keys[b]) >= 3]
-    clusters = []
-    while unassigned:
-        neigh = {b: [o for o in unassigned if jaccard(keys[b], keys[o]) >= CLUSTER_SIM]
-                 for b in unassigned}
-        seed = max(unassigned, key=lambda b: (len(neigh[b]), -b))
-        members = neigh[seed]
-        clusters.append(members)
-        chosen = set(members)
-        unassigned = [b for b in unassigned if b not in chosen]
+    keys = {b: frozenset(h) for b, h in bars.items()}
+    clusters = cluster_bars({b: k for b, k in keys.items() if len(k) >= 3})
 
     snapped, restored = 0, 0
     for members in clusters:

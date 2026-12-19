@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Mine drumgen cell candidates from interpreted bars.
 
-Input: bars.json files from interpret.py (quantized, arbitrated, riding-
-aware — the clean data the raw-transcription miner never had). Clusters
-recurring bar figures per track and writes each cluster's consensus as a
-single-bar .mid, named by recurrence count.
+Input: bars.json files from interpret.py. Clusters recurring bar figures per
+track and writes each cluster's consensus as a single-bar .mid, named by
+recurrence count.
 
 These are CANDIDATES: the author's ear curates, then imports keepers with
 drumgen's own tool:
@@ -22,13 +21,17 @@ import argparse
 import glob
 import json
 import os
+import tempfile
 
+import mido
 import numpy as np
 
-from interpret import jaccard, CLUSTER_SIM
+from interpret import GRID, cluster_bars
 
 MIN_RECUR = 3   # figure must appear in >= this many bars to be a cell
 MIN_HITS = 4    # ignore near-empty bars
+PPQ = 480       # MIDI ticks per beat
+NOTE_TICKS = 48  # short, percussive
 
 
 def load_bars(path):
@@ -41,17 +44,9 @@ def load_bars(path):
 
 def cluster_figures(bars):
     """[(consensus {(slot,note):vel}, count)] sorted by recurrence."""
-    idx = [b for b in sorted(bars) if len(bars[b]) >= MIN_HITS]
-    keys = {b: frozenset(bars[b].keys()) for b in idx}
-    unassigned = list(idx)
+    keys = {b: frozenset(h) for b, h in bars.items() if len(h) >= MIN_HITS}
     out = []
-    while unassigned:
-        neigh = {b: [o for o in unassigned if jaccard(keys[b], keys[o]) >= CLUSTER_SIM]
-                 for b in unassigned}
-        seed = max(unassigned, key=lambda b: (len(neigh[b]), -b))
-        members = neigh[seed]
-        chosen = set(members)
-        unassigned = [b for b in unassigned if b not in chosen]
+    for members in cluster_bars(keys):
         if len(members) < MIN_RECUR:
             continue
         counts = {}
@@ -71,17 +66,19 @@ def cluster_figures(bars):
 
 
 def write_cell(figure, bpm, path):
-    import pretty_midi
-
-    pm = pretty_midi.PrettyMIDI(initial_tempo=bpm)
-    inst = pretty_midi.Instrument(program=0, is_drum=True, name="drums")
-    spb = 60.0 / bpm
-    for (slot, note), vel in sorted(figure.items()):
-        t = slot / 4 * spb
-        inst.notes.append(pretty_midi.Note(
-            velocity=vel, pitch=note, start=t, end=t + 0.05))
-    pm.instruments.append(inst)
-    pm.write(path)
+    mid = mido.MidiFile(ticks_per_beat=PPQ)
+    tr = mid.add_track("drums")
+    tr.append(mido.MetaMessage("set_tempo", tempo=mido.bpm2tempo(bpm)))
+    events = []  # (tick, note, velocity); velocity 0 ends the note
+    for (slot, note), vel in figure.items():
+        on = slot * PPQ // GRID
+        events += [(on, note, vel), (on + NOTE_TICKS, note, 0)]
+    last = 0
+    for tick, note, vel in sorted(events):
+        tr.append(mido.Message("note_on", channel=9, note=note, velocity=vel,
+                               time=tick - last))
+        last = tick
+    mid.save(path)
 
 
 def selftest():
@@ -94,7 +91,17 @@ def selftest():
     assert len(got) == 1, f"only the recurring figure qualifies, got {len(got)}"
     consensus, count = got[0]
     assert count == 5 and set(consensus) == set(fig), "consensus must match the riff"
-    print(f"OK — 1 figure x{count}, fill excluded")
+
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "cell.mid")
+        write_cell(fig, 169, p)
+        tick, got = 0, {}
+        for m in mido.MidiFile(p).tracks[0]:
+            tick += m.time
+            if m.type == "note_on" and m.velocity:
+                got[(tick * GRID // PPQ, m.note)] = m.velocity
+    assert got == fig, f"the .mid must hold the figure exactly, got {got}"
+    print(f"OK — 1 figure x{count}, fill excluded, .mid round-trips")
 
 
 def main():

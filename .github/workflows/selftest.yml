@@ -13,5 +13,6 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: pip install -r requirements-selftest.txt
+      # the selftests never run separation, so no torch, demucs or LarsNet
+      - run: pip install numpy librosa mido
       - run: PY=python ./selftest.sh

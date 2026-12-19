@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""LarsNet stems -> MIDI, v2. Parameters measured from the actual material
-(README, "What was hard"): arbitration thresholds, velocity anchors,
-tom/cymbal split rules, and tempo handling all come from measurement on the
-Kidcrash / Lord Snow / Ruined Families stems, not guesses.
+"""LarsNet stems -> MIDI notes. Every threshold here was measured on real
+stems and checked by ear, not guessed (see NOTES.md).
 
-The four fixes over stems2midi.py:
+Four rules turn raw onsets into usable notes:
   1. ARBITRATION — one physical hit bleeds into 2-3 stems; each stem's
      detector fired, giving 2.31 MIDI notes per hit ("continuous drum solo").
      A hit survives only if its energy is within 9 dB of its own stem's
@@ -423,8 +421,20 @@ def transcribe(stem_dir, name, sensitivity=0.5):
 
 
 def selftest():
-    """Arbitration: a loud hit in stem A with a 25dB-down echo in stem B must
-    keep A and drop B, while an honest simultaneous hit in both survives."""
+    """Detection finds every isolated hit. Arbitration: a loud hit in stem A
+    with a 25dB-down echo in stem B must keep A and drop B, while an honest
+    simultaneous hit in both survives."""
+    # detection: 4 clean hits in an otherwise silent stem are exactly 4 onsets,
+    # on the broadband path and on the band-limited path that toms use
+    sr = 44100
+    t = np.arange(int(sr * 0.1)) / sr
+    hit = np.sin(2 * np.pi * 70 * t) * np.exp(-t * 200)
+    gap = np.zeros(int(sr * 0.4))
+    y = np.concatenate([gap] + [hit, gap] * 4).astype(np.float32)
+    for band in (None, (60, 350)):
+        n = len(detect_stem(y, sr, 45, band=band))
+        assert n == 4, f"4 hits must give 4 onsets (band={band}), got {n}"
+
     ev = []
     # 12 solo snare hits at ~ -15 dB build the snare reference
     for i in range(12):
@@ -490,7 +500,7 @@ def selftest():
         write_tempo_map_midi(hits, beats, 120.0, p, tighten=True)
         assert on_ticks(p)[N_SNARE] == 1445, "tighten snaps halfway to the sixteenth"
 
-    print("OK — bleed dropped, genuine double kept, split cymbal collapsed, "
+    print("OK — isolated hits found, bleed dropped, genuine double kept, split cymbal collapsed, "
           "velocity map and tempo-map export verified")
 
 
