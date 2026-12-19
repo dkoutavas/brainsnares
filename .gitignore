@@ -2,11 +2,11 @@
 refs/
 
 # Derived data: stems, transcriptions, parts, cells, sheets. All regenerable
-# from refs/ via run_pipeline.sh, and all derived from copyrighted audio.
+# from refs/ with mine.sh, and all derived from copyrighted audio.
 work/
 
 # LarsNet clone + its pretrained weights (CC BY-NC 4.0, non-commercial).
-# Fetched separately; contains a local patch to larsnet.py (soundfile loader).
+# Fetched separately, see README.md.
 larsnet/
 
 # Python

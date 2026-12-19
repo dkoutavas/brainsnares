@@ -20,4 +20,6 @@ for s in transcribe interpret mine_cells contact_sheet; do
         fail=1
     fi
 done
+printf '%-14s ' mine.sh
+PY=$PY ./mine.sh --selftest || fail=1
 exit $fail

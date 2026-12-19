@@ -16,8 +16,8 @@ Four rules turn raw onsets into usable notes:
      follows the live drummer instead of drifting off a fixed grid.
 
 Usage:
-    python transcribe.py work/larsnet_all --name kidcrash_snacks_01_....wav -o out.mid
-    python transcribe.py work/larsnet_all --name track.wav -o out.mid --tighten
+    python transcribe.py work/larsnet_all --name <track>.wav -o out.mid
+    python transcribe.py work/larsnet_all --name <track>.wav -o out.mid --tighten
     python transcribe.py --selftest
 """
 import argparse

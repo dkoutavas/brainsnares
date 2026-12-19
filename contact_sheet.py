@@ -28,7 +28,7 @@ GAP_BARS = 1       # silence after each cell
 
 def build_sheet(figures, bpm, path, label):
     """figures: [(consensus {(slot,note):vel}, count)] -> one .mid"""
-    mid = mido.MidiFile(ticks_per_beat=PPQ)
+    mid = mido.MidiFile(ticks_per_beat=PPQ, charset="utf-8")  # any alphabet
     tr = mido.MidiTrack()
     mid.tracks.append(tr)
     tr.append(mido.MetaMessage("set_tempo", tempo=int(60_000_000 / bpm), time=0))
@@ -68,8 +68,8 @@ def selftest():
             ({(0, 36): 110, (8, 38): 95, (12, 42): 70}, 3)]
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "s.mid")
-        bars = build_sheet(figs, 169, p, "test")
-        mid = mido.MidiFile(p)
+        bars = build_sheet(figs, 169, p, "Νύχτα")
+        mid = mido.MidiFile(p, charset="utf-8")
         ons = [m for m in mid.tracks[0] if m.type == "note_on"]
         marks = [m for m in mid.tracks[0] if m.type == "marker"]
         expect = PLAYS * sum(len(f) for f, _ in figs)
@@ -105,10 +105,12 @@ def main():
         bars, bpm = load_bars(path)
         figs = cluster_figures(bars)[:args.top]
         stem = os.path.basename(path).replace(".json", "")
+        out = os.path.join(args.outdir, f"{stem}__sheet.mid")
         if not figs:
+            if os.path.exists(out):  # left over from a run that did find some
+                os.remove(out)
             print(f"  {stem[:52]:52s} no recurring figures — skipped")
             continue
-        out = os.path.join(args.outdir, f"{stem}__sheet.mid")
         n = build_sheet(figs, bpm, out, stem[:40])
         counts = ", ".join(f"x{c}" for _f, c in figs)
         print(f"  {stem[:52]:52s} {len(figs)} cells ({counts}) "

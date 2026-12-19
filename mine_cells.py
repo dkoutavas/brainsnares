@@ -5,11 +5,8 @@ Input: bars.json files from interpret.py. Clusters recurring bar figures per
 track and writes each cluster's consensus as a single-bar .mid, named by
 recurrence count.
 
-These are CANDIDATES: the author's ear curates, then imports keepers with
-drumgen's own tool:
-
-    cd ~/dev/drumgen
-    python midi_reader.py ~/dev/brainsnares/work/cells/<cell>.mid --name <name> --auto-tag
+These are candidates. Listen first, then import the keepers into drumgen one at
+a time (README, "Use the cells in drumgen").
 
 Pure counting + consensus, deterministic. No inference.
 
@@ -123,22 +120,20 @@ def main():
     total = 0
     for path in sorted(files):
         bars, bpm = load_bars(path)
-        # short slug: first two words + last word of the track name
         stem = os.path.basename(path).replace(".json", "")
-        words = stem.split("_")
-        slug = "_".join(words[:2] + words[-1:]) if len(words) > 3 else stem
+        # a re-run can change recurrence or bpm, and so the file names: remove
+        # this track's older cells so that cells and contact sheet agree
+        for old in glob.glob(os.path.join(
+                args.outdir, glob.escape(stem) + "_[0-9][0-9]_x*_*bpm.mid")):
+            os.remove(old)
         figs = cluster_figures(bars)[:args.top]
         for rank, (fig, count) in enumerate(figs, 1):
-            name = f"{slug}_{rank:02d}_x{count}_{int(round(bpm))}bpm.mid"
+            name = f"{stem}_{rank:02d}_x{count}_{int(round(bpm))}bpm.mid"
             write_cell(fig, bpm, os.path.join(args.outdir, name))
         total += len(figs)
         print(f"  {stem[:56]:56s} {len(figs)} cells "
               f"(top recurs {figs[0][1]}x)" if figs else f"  {stem[:56]:56s} none recur")
     print(f"\n{total} cell candidates -> {args.outdir}/")
-    # per-file with an explicit --name: bulk directory import takes no --name,
-    # yielding doubled "_<bpm>bpm_<bpm>bpm" names and no provenance tags
-    print("import keepers (per file):  cd ~/dev/drumgen && python midi_reader.py "
-          f"{os.path.abspath(args.outdir)}/<cell>.mid --name <name> --auto-tag")
 
 
 if __name__ == "__main__":
