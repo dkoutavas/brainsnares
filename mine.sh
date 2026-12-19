@@ -52,7 +52,7 @@ tmp=$(mktemp -d "$root/work/tmp.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 : > "$log"
 device=$("$PY" -c 'import torch; print("cuda:0" if torch.cuda.is_available() else "cpu")')
-echo "${#files[@]} tracks, separating on $device"
+echo "tracks: ${#files[@]}, separating on $device"
 
 # ── one track at a time: a whole album at once does not fit on a 6 GB GPU ────
 have_stems() {
@@ -106,7 +106,7 @@ for f in "${files[@]}"; do
     echo ">> $name"
     if mine_track "$f" "$name"; then
         cells=("work/cells/$name"_[0-9][0-9]_x*_*bpm.mid)
-        echo "   ${#cells[@]} cells"
+        echo "   cells: ${#cells[@]}"
     else
         failed=1
         echo "   FAILED. Last lines of $log:" >&2

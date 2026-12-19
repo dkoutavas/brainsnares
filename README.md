@@ -3,7 +3,7 @@
 Point it at a record and get back the drum patterns that the drummer repeats, as
 one-bar MIDI files.
 
-brainsnares isolates the drums, writes down the hits, and counts which bars come
+brainsnares isolates the drums, writes down the hits, and counts which patterns come
 back. It measures and counts. It does not generate music. It works best on fast, heavy
 music in 4/4, and the kick and snare need the most attention from you.
 
@@ -85,7 +85,7 @@ also downloads the demucs model, which separates the drums from the band.
    `_01_x17_169bpm.mid`.
 3. Listen. Each pattern plays twice, and then one bar is silent. So pattern 1 starts at
    bar 1, pattern 2 at bar 4, and pattern 3 at bar 7. Markers show the same numbers:
-   `01 x17` is pattern 1, found in 17 bars.
+   `01 x17` is pattern 1, found 17 times.
 4. Take the patterns that you like from `work/cells/`.
 
 Trust your ear, not the count. Some patterns will be wrong.
@@ -100,10 +100,11 @@ python midi_reader.py path/to/brainsnares/work/cells/<file>.mid --name <name> --
 
 ## Limits
 
-- Every bar counts as 4/4 on a sixteenth-note grid. Odd meters and triplets come out
-  smeared.
-- The tool does not know where a bar begins. A pattern can start on the wrong beat. If it
-  sounds turned around, loop it and start the loop one, two or three beats later.
+- Every pattern is four beats long. From a riff in an odd meter, you get four of its
+  beats, not the whole riff.
+- Every note is on a sixteenth-note grid. Triplets come out smeared.
+- The tool does not know which beat is the "1". If a pattern sounds turned around, loop it
+  and start the loop one, two or three beats later.
 - Kick and snare are the least accurate. Toms and steady cymbals are better.
 - The tempo detection expects 140 to 200 bpm. Slower music can come out at the wrong
   speed.
@@ -117,7 +118,7 @@ audio file
   → LarsNet           kick, snare, toms, hi-hat and cymbals as separate audio
   → transcribe.py     audio to notes
   → interpret.py      notes to a clean part on the grid
-  → mine_cells.py     the bars that repeat, as one-bar files
+  → mine_cells.py     the patterns that repeat, as one-bar files
   → contact_sheet.py  one file per track for listening
 ```
 

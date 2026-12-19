@@ -284,6 +284,10 @@ def main():
     kept = quantize(kept, beats)
     n2 = len(kept)
 
+    # the miner finds its own repeats on any beat, so it gets the bars before
+    # consensus, which only knows fixed bars and would blur the shifted ones
+    bars = bar_figures(kept)
+
     snapped = restored = 0
     if not args.no_consensus:
         kept, snapped, restored = consensus_snap(kept)
@@ -293,7 +297,6 @@ def main():
     write_tempo_map_midi(kept, beats, bpm, args.out, tighten=False)
 
     if args.dump_bars:
-        bars = bar_figures(kept)
         dump = {str(b): [[s, n, v] for (s, n), v in sorted(h.items())]
                 for b, h in sorted(bars.items())}
         with open(args.dump_bars, "w") as f:

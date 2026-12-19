@@ -28,7 +28,7 @@ FORCE=1 ./mine.sh <folder>     # redo notes and cells after a code change, keep 
 | `mine.sh` | the one entry point: checks, separation, notes, cells. Resumable |
 | `transcribe.py` | stems to notes: detection, arbitration, velocity, tempo, MIDI |
 | `interpret.py` | notes to part: crash gate, riding, quantize, bar consensus |
-| `mine_cells.py` | bars to recurring figures to one-bar `.mid` files |
+| `mine_cells.py` | bars to recurring four-beat figures, from any beat, to `.mid` files |
 | `contact_sheet.py` | one audition clip per track, with markers |
 
 All data is under `work/`, is ignored by git, and can be made again from the audio. The
@@ -53,7 +53,8 @@ measured and checked by ear, so a change needs a new listening test.
 - If the output sounds wrong, ask for a bar number and a description, and follow "How to
   fix a wrong sound" in `NOTES.md`. Do not tune thresholds and hope.
 - If a refactor must not change the output, compare `work/bars`, `work/parts` and
-  `work/sheets` byte by byte before and after.
+  `work/sheets` byte by byte before and after. `bars` holds the notes before bar consensus,
+  `parts` after it.
 - Every script keeps one `--selftest` for the behavior that matters. A rule in the docs
   needs an assertion behind it.
 - Deliberate shortcuts get a `ponytail:` comment with the limit and the way to improve it.

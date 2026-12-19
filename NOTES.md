@@ -1,8 +1,8 @@
 # Notes
 
 The reasons behind the rules in the code, what failed, and what is still open. You do
-not need this file to use the tool. The numbers come from 11 reference tracks by
-Kidcrash, Lord Snow and Ruined Families, checked by ear in July 2026.
+not need this file to use the tool. Unless a rule says otherwise, the numbers come from
+11 tracks by Kidcrash, Lord Snow and Ruined Families, checked by ear in July 2026.
 
 ## Why it only measures
 
@@ -34,6 +34,14 @@ tempo change on each beat, so the DAW grid follows the drummer.
 repeats. If a bar is at least 0.7 similar to a pattern that comes back three or more
 times, it takes the form of that pattern. Other bars, such as fills, stay as they are.
 
+**A pattern can start on any beat.** Fixed bars of four beats miss a riff of an odd
+length, because each repeat lands on a different beat. On two We Were Skeletons tracks,
+fixed bars found no pattern at all. Repeats never overlap, so a steady beat does not
+count four times. On 20 tracks, with at most six patterns each, the total went from 72 to
+86. On 16 of them, the top pattern now repeats more often. As a control, 8 tracks were
+also searched with their beats in random order. Patterns then covered 0 to 17% of the
+song, against 4 to 52% in the real order.
+
 ## What failed
 
 - Counting patterns in the raw notes. In 52 bars, no bar came back exactly. The grid and
@@ -49,13 +57,14 @@ The scripts for the first three are in the git history.
 
 ## Open problems
 
-**Where the bar begins.** The code counts bars in groups of four beats from the first beat
-it finds. Nothing makes sure that this beat is the "1". A rough score for snare on 2 and 4
-says that 20 of 51 patterns fit better after a move of one to three beats. Some of those
-can be real patterns with the snare on 1, so a fix needs a listening test first. This is
-a possible cause of the weak kick and snare.
+**Which beat is the "1".** The search finds what repeats, not where the bar begins, so a
+pattern can sound turned around. By a rough score for snare on 2 and 4, 22 of 86 patterns
+fit better after a move of one to three beats. Some of those can be real patterns with the
+snare on 1, so a fix needs a listening test first.
 
-**Other meters.** Every bar is 4/4 on a sixteenth-note grid.
+**Longer and odd patterns.** A pattern is always four beats on a sixteenth-note grid. A riff
+of seven beats gives four of its beats. The repeated-bar rule for the whole-track part still
+uses fixed bars.
 
 ## How to fix a wrong sound
 
