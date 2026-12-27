@@ -126,7 +126,8 @@ python midi_reader.py path/to/brainsnares/work/cells/<file>.mid --name <name> --
 
 - Every pattern is four beats long. From a riff in an odd meter, you get four of its
   beats, not the whole riff. The quiet parts do not have this limit.
-- Every note is on a sixteenth-note grid. Triplets come out smeared.
+- Every note is on a sixteenth-note grid. Triplets come out smeared. The files in
+  `work/quiet/` use the grid of their own pulse instead.
 - The tool does not know which beat is the "1". If a pattern sounds turned around, loop it
   and start the loop one, two or three beats later.
 - Kick and snare are the least accurate. Toms and steady cymbals are better.

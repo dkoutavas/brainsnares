@@ -31,7 +31,7 @@ FORCE=1 ./mine.sh <folder>     # redo notes and cells after a code change, keep 
 | `transcribe.py` | stems to notes: detection, arbitration, velocity, tempo, MIDI |
 | `interpret.py` | notes to part: crash gate, riding, quantize, bar consensus |
 | `mine_cells.py` | bars to recurring four-beat figures, from any beat, to `.mid` files |
-| `contact_sheet.py` | one audition clip per track, with markers |
+| `contact_sheet.py` | one MIDI file per track with all its patterns, with markers |
 | `quiet_parts.py` | calm stretches with an even pulse, in seconds from the stems. Not part of `mine.sh` |
 
 All data is under `work/`, is ignored by git, and can be made again from the audio. The
