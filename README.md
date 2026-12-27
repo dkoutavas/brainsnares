@@ -90,6 +90,30 @@ also downloads the demucs model, which separates the drums from the band.
 
 Trust your ear, not the count. Some patterns will be wrong.
 
+## Find the quiet parts
+
+The pattern search misses calm passages. After `mine.sh`, run this for all finished
+tracks:
+
+```sh
+.venv/bin/python quiet_parts.py
+```
+
+It lists each calm stretch that keeps an even pulse, with its time in the song. Play the
+record at that time first. The text picture shows one pulse, from one even kick or snare
+to the next. This example is made up and comes from no record:
+
+```
+  0:42.0 for 14 s: kick every 2.00 s, 7 times, 4 cymbal steps in between
+      hat       x. x. x. x.
+      snare     .. .. X. ..
+      kick      X. .. .. .x
+```
+
+The files in `work/quiet/` hold the whole stretch as it was played, on the grid of its own
+pulse. The name `<track>_quiet_042s_4steps_120bpm.mid` gives the start in seconds, the
+cymbal steps in one pulse, and the tempo to set in your DAW. Calm means few hits per second, not a low volume.
+
 ## Use the cells in drumgen
 
 In your drumgen folder, import one file at a time and give it a name:
@@ -101,7 +125,7 @@ python midi_reader.py path/to/brainsnares/work/cells/<file>.mid --name <name> --
 ## Limits
 
 - Every pattern is four beats long. From a riff in an odd meter, you get four of its
-  beats, not the whole riff.
+  beats, not the whole riff. The quiet parts do not have this limit.
 - Every note is on a sixteenth-note grid. Triplets come out smeared.
 - The tool does not know which beat is the "1". If a pattern sounds turned around, loop it
   and start the loop one, two or three beats later.
@@ -120,6 +144,8 @@ audio file
   → interpret.py      notes to a clean part on the grid
   → mine_cells.py     the patterns that repeat, as one-bar files
   → contact_sheet.py  one file per track for listening
+
+  quiet_parts.py      a separate search for calm passages
 ```
 
 [NOTES.md](NOTES.md) explains the reasons behind the rules, and what failed.

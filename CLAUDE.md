@@ -19,6 +19,8 @@ FORCE=1 ./mine.sh <folder>     # redo notes and cells after a code change, keep 
 .venv/bin/python transcribe.py work/larsnet_all --name <name>.wav -o out.mid
 .venv/bin/python interpret.py work/larsnet_all --name <name>.wav -o part.mid --dump-bars bars.json
 .venv/bin/python interpret.py ... --no-consensus    # without the repeated-bar rule, for A/B
+
+.venv/bin/python quiet_parts.py                     # quiet parts of all finished tracks
 ```
 
 ## Files
@@ -30,13 +32,15 @@ FORCE=1 ./mine.sh <folder>     # redo notes and cells after a code change, keep 
 | `interpret.py` | notes to part: crash gate, riding, quantize, bar consensus |
 | `mine_cells.py` | bars to recurring four-beat figures, from any beat, to `.mid` files |
 | `contact_sheet.py` | one audition clip per track, with markers |
+| `quiet_parts.py` | calm stretches with an even pulse, in seconds from the stems. Not part of `mine.sh` |
 
 All data is under `work/`, is ignored by git, and can be made again from the audio. The
 drum stems are not bit-identical between two demucs runs, because demucs uses random
 shifts. Everything after separation is deterministic.
 
-The thresholds are constants at the top of `transcribe.py` and `interpret.py`. They were
-measured and checked by ear, so a change needs a new listening test.
+The thresholds are constants at the top of each script. Those in `transcribe.py` and
+`interpret.py` were measured and checked by ear, so a change needs a new listening test.
+Those in `quiet_parts.py` were only measured, against strokes in random order.
 
 ## Handing cells to drumgen
 

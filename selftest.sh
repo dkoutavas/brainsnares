@@ -10,7 +10,7 @@ PY=${PY:-.venv/bin/python}
 [ -x "$PY" ] || PY=python3
 
 fail=0
-for s in transcribe interpret mine_cells contact_sheet; do
+for s in transcribe interpret mine_cells contact_sheet quiet_parts; do
     printf '%-14s ' "$s"
     if out=$("$PY" "$s.py" --selftest 2>&1); then
         echo "${out##*$'\n'}"

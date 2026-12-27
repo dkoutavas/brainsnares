@@ -42,6 +42,15 @@ count four times. On 20 tracks, with at most six patterns each, the total went f
 also searched with their beats in random order. Patterns then covered 0 to 17% of the
 song, against 4 to 52% in the real order.
 
+**A quiet part needs its pulse, not its hits.** The pattern search needs near-identical
+hits, and the leak filter judges each hit against the whole song, so a quiet part loses
+strokes before the search starts. `quiet_parts.py` looks for evenly spaced kicks or snares
+in seconds, without the tempo tracker. Then it asks into how many steps the cymbals cut one
+pulse. The first case was the quiet part of *Shrine Of Azura* (Lord Snow). It is in six,
+which the tracker cannot show. On 24 tracks it finds 14 parts in 48 calm stretches. As a
+control, the strokes of each stretch were put in random order 8 times. Then 3 of 384 passed.
+Nobody checked the finds by ear yet.
+
 ## What failed
 
 - Counting patterns in the raw notes. In 52 bars, no bar came back exactly. The grid and
@@ -52,6 +61,11 @@ song, against 4 to 52% in the real order.
   cymbals sound together 71% of the time.
 - Very raw recordings. The separation of a lo-fi skramz record was good, but the notes
   were not usable.
+- Longer or shorter patterns for quiet parts (December 2026). With six beats, the search
+  finds no pattern in *Shrine Of Azura*. With three beats, it finds almost as much in beats
+  of random order.
+- The note detection of `transcribe.py` on a cut of the song. It lost the two best quiet
+  parts, because its filter takes single strokes out of an even run.
 
 The scripts for the first three are in the git history.
 
@@ -63,7 +77,7 @@ fit better after a move of one to three beats. Some of those can be real pattern
 snare on 1, so a fix needs a listening test first.
 
 **Longer and odd patterns.** A pattern is always four beats on a sixteenth-note grid. A riff
-of seven beats gives four of its beats. The repeated-bar rule for the whole-track part still
+of seven beats gives four of its beats. The quiet parts are the exception. The repeated-bar rule for the whole-track part still
 uses fixed bars.
 
 ## How to fix a wrong sound
